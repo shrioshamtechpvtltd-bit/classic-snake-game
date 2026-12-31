@@ -217,7 +217,7 @@
       board: "#071710",
       grid: "#132a1e",
       snake: "#4dd55b",
-      face: "#ffd84d", eye: "#17331f",
+      face: "#ffd84d", eye: "#17331f", mouseBody: "#d7dce0", mouseEar: "#f28aa0", mouseEye: "#182f2a", mouseNose: "#e06b82", mouseTail: "#d7dce0",
       food: "#ef4141",
       foodHighlight: "#ffa091",
       text: "#e6f3e0",
@@ -397,7 +397,44 @@
       context.fill(); if (color === COLORS.face) for (const side of [-1, 1]) { context.fillStyle = COLORS.eye; context.fillRect(x * CELL_SIZE + 10 + direction.x * 4 - direction.y * 5 * side, y * CELL_SIZE + 10 + direction.y * 4 + direction.x * 5 * side, 4, 4); }
     }
 
-    function drawBoard() {
+        function drawMouse(x, y) {
+      const centerX = x * CELL_SIZE + CELL_SIZE / 2;
+      const centerY = y * CELL_SIZE + CELL_SIZE / 2;
+
+      context.strokeStyle = COLORS.mouseTail;
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(centerX - 7, centerY + 2);
+      context.quadraticCurveTo(centerX - 12, centerY + 6, centerX - 10, centerY + 8);
+      context.stroke();
+
+      context.fillStyle = COLORS.mouseBody;
+      context.beginPath();
+      context.ellipse(centerX - 1, centerY + 1, 7, 5, 0, 0, Math.PI * 2);
+      context.fill();
+      context.beginPath();
+      context.arc(centerX + 5, centerY, 5, 0, Math.PI * 2);
+      context.fill();
+
+      context.fillStyle = COLORS.mouseEar;
+      context.beginPath();
+      context.arc(centerX + 3, centerY - 5, 3, 0, Math.PI * 2);
+      context.fill();
+      context.beginPath();
+      context.arc(centerX + 8, centerY - 4, 2, 0, Math.PI * 2);
+      context.fill();
+
+      context.fillStyle = COLORS.mouseEye;
+      context.beginPath();
+      context.arc(centerX + 7, centerY - 1, 1.5, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = COLORS.mouseNose;
+      context.beginPath();
+      context.arc(centerX + 10, centerY + 1, 1.5, 0, Math.PI * 2);
+      context.fill();
+    }
+
+function drawBoard() {
       context.fillStyle = COLORS.board;
       context.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -418,18 +455,7 @@
         context.stroke();
       }
 
-      if (food !== null) {
-        const centerX = food.x * CELL_SIZE + CELL_SIZE / 2;
-        const centerY = food.y * CELL_SIZE + CELL_SIZE / 2;
-        context.fillStyle = COLORS.food;
-        context.beginPath();
-        context.arc(centerX, centerY, CELL_SIZE / 2 - 3, 0, Math.PI * 2);
-        context.fill();
-        context.fillStyle = COLORS.foodHighlight;
-        context.beginPath();
-        context.arc(centerX - 3, centerY - 3, 3, 0, Math.PI * 2);
-        context.fill();
-      }
+      if (food !== null) drawMouse(food.x, food.y);
 
       snake.forEach((segment, index) => {
         drawRoundedCell(segment.x, segment.y, index === 0 ? COLORS.face : COLORS.snake);

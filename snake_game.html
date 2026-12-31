@@ -168,7 +168,39 @@
         font-size: 13px;
       }
     }
-  </style>
+      .mobile-controls {
+      display: none;
+      width: 180px;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(2, 48px);
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto 12px;
+      touch-action: manipulation;
+    }
+
+    .mobile-controls button {
+      width: 56px;
+      min-height: 48px;
+      padding: 0;
+      font-size: 24px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .mobile-controls .up { grid-column: 2; grid-row: 1; }
+    .mobile-controls .left { grid-column: 1; grid-row: 2; }
+    .mobile-controls .down { grid-column: 2; grid-row: 2; }
+    .mobile-controls .right { grid-column: 3; grid-row: 2; }
+
+    @media (max-width: 560px), (pointer: coarse) {
+      .mobile-controls {
+        display: grid;
+      }
+    }
+
+</style>
 </head>
 <body>
   <main>
@@ -188,7 +220,14 @@
 
     <p id="status" class="status" aria-live="polite">Eat the red food to grow</p>
 
-    <div class="buttons">
+        <div class="mobile-controls" aria-label="Touch controls">
+      <button class="up" type="button" data-direction="ArrowUp" aria-label="Move up">↑</button>
+      <button class="left" type="button" data-direction="ArrowLeft" aria-label="Move left">←</button>
+      <button class="down" type="button" data-direction="ArrowDown" aria-label="Move down">↓</button>
+      <button class="right" type="button" data-direction="ArrowRight" aria-label="Move right">→</button>
+    </div>
+
+<div class="buttons">
       <button id="start-button" type="button">Start Game</button>
       <button id="pause-button" type="button" disabled>Pause Game</button>
       <button id="restart-button" type="button">Restart Game</button>
@@ -224,7 +263,14 @@
       muted: "#a0b8a4"
     };
 
-    let snake;
+        const DIRECTIONS = {
+      ArrowUp: { x: 0, y: -1 },
+      ArrowDown: { x: 0, y: 1 },
+      ArrowLeft: { x: -1, y: 0 },
+      ArrowRight: { x: 1, y: 0 }
+    };
+
+let snake;
     let direction;
     let nextDirection;
     let food;
@@ -511,7 +557,19 @@ function drawBoard() {
       window.requestAnimationFrame(gameLoop);
     }
 
-    function handleKeyDown(event) {
+        function handleDirection(directionKey) {
+      const newDirection = DIRECTIONS[directionKey];
+      if (!newDirection) return;
+
+      if (state === "ready" || state === "game_over") {
+        startGame();
+      }
+      if (state === "running") {
+        setDirection(newDirection);
+      }
+    }
+
+function handleKeyDown(event) {
       const directions = {
         ArrowUp: { x: 0, y: -1 },
         ArrowDown: { x: 0, y: 1 },
@@ -544,7 +602,13 @@ function drawBoard() {
     startButton.addEventListener("click", startGame);
     pauseButton.addEventListener("click", togglePause);
     restartButton.addEventListener("click", resetGame);
-    document.addEventListener("keydown", handleKeyDown);
+        document.querySelectorAll(".mobile-controls button").forEach((button) => {
+      button.addEventListener("click", () => {
+        handleDirection(button.dataset.direction);
+      });
+    });
+
+document.addEventListener("keydown", handleKeyDown);
 
     resetGame();
     window.requestAnimationFrame(gameLoop);

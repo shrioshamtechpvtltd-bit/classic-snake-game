@@ -217,7 +217,7 @@
       board: "#071710",
       grid: "#132a1e",
       snake: "#4dd55b",
-      head: "#88f670",
+      face: "#ffd84d", eye: "#17331f",
       food: "#ef4141",
       foodHighlight: "#ffa091",
       text: "#e6f3e0",
@@ -394,7 +394,7 @@
         size,
         6
       );
-      context.fill();
+      context.fill(); if (color === COLORS.face) for (const side of [-1, 1]) { context.fillStyle = COLORS.eye; context.fillRect(x * CELL_SIZE + 10 + direction.x * 4 - direction.y * 5 * side, y * CELL_SIZE + 10 + direction.y * 4 + direction.x * 5 * side, 4, 4); }
     }
 
     function drawBoard() {
@@ -432,7 +432,7 @@
       }
 
       snake.forEach((segment, index) => {
-        drawRoundedCell(segment.x, segment.y, index === 0 ? COLORS.head : COLORS.snake);
+        drawRoundedCell(segment.x, segment.y, index === 0 ? COLORS.face : COLORS.snake);
       });
 
       if (state !== "running") {
